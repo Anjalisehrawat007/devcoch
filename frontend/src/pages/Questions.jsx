@@ -54,6 +54,7 @@ export default function Questions() {
       const t = topic !== 'All' ? topic : 'Arrays';
       const d = difficulty !== 'All' ? difficulty : 'Medium';
       const res = await axios.post('/api/questions/generate', { topic: t, difficulty: d });
+      console.log("Generated question:", res.data);
       setQuestions(prev => [res.data, ...prev]);
     } catch (err) {
       alert('Failed to generate question');
@@ -62,9 +63,16 @@ export default function Questions() {
     }
   };
 
-  const filtered = questions.filter(q =>
+  /*const filtered = questions.filter(q =>
     !search || q.title.toLowerCase().includes(search.toLowerCase())
-  );
+
+  );*/
+  const filtered = questions.filter(q =>
+  !search ||
+  (q?.title || '')
+    .toLowerCase()
+    .includes((search || '').toLowerCase())
+);
 
   return (
     <div style={{ padding: 32, maxWidth: 900 }}>
@@ -101,8 +109,15 @@ export default function Questions() {
             <div key={q._id} className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                  <span className={`badge badge-${q.difficulty.toLowerCase()}`}>{q.difficulty}</span>
-                  <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 15 }}>{q.title}</h3>
+                  {/* <span className={`badge badge-${q.difficulty.toLowerCase()}`}>{q.difficulty}</span> */}
+                  <span className={`badge badge-${(q?.difficulty || 'medium').toLowerCase()}`}>
+  {q?.difficulty || 'Medium'}
+</span>
+
+                  {/* <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 15 }}>{q.title}</h3> */}
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 15 }}>
+  {q?.title || 'Untitled Question'}
+</h3>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{q.topic}</span>

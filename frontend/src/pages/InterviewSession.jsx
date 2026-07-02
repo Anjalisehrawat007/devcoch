@@ -20,13 +20,39 @@ export default function InterviewSession() {
   const [session, setSession] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [code, setCode] = useState('// Write your solution here\n');
+  const [language, setLanguage] = useState('python');
+  const [output, setOutput] = useState('');
+
+const templates = {
+  python: `def twoSum(nums, target):
+    pass`,
+
+  javascript: `function twoSum(nums, target) {
+
+}`,
+
+  java: `class Solution {
+    public int[] twoSum(int[] nums, int target) {
+
+    }
+}`,
+
+  cpp: `class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+
+    }
+};`
+};
+  //const [code, setCode] = useState('// Write your solution here\n');
+  const [code, setCode] = useState(templates.python);
   const [sending, setSending] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [streamingText, setStreamingText] = useState('');
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'code'
   const [elapsed, setElapsed] = useState(0);
   const [started, setStarted] = useState(Date.now());
+
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -108,13 +134,40 @@ export default function InterviewSession() {
       inputRef.current?.focus();
     }
   };
+  const runCode = async () => {
+  try {
+    const res = await axios.post('/api/compiler/run', {
+      source_code: code,
+      language: language
+    });
+
+    setOutput(
+      res.data.run?.output ||
+      res.data.compile?.output ||
+      'No output'
+    );
+  } catch (err) {
+    console.error(err);
+
+    setOutput(
+      err.response?.data?.message ||
+      err.message ||
+      'Execution failed'
+    );
+  }
+};
 
   const completeSession = async () => {
     setCompleting(true);
     try {
       await axios.post(`/api/sessions/${id}/complete`, {
         duration: elapsed,
-        userAnswer: code
+        //userAnswer: code
+        userAnswer: `
+Language: ${language}
+
+${code}
+`
       });
       navigate(`/session/${id}/review`);
     } catch (err) {
@@ -190,24 +243,91 @@ export default function InterviewSession() {
               </div>
             </>
           ) : (
-            <div className={styles.editorWrapper}>
-              <Editor
-                height="100%"
-                defaultLanguage="python"
-                value={code}
-                onChange={v => setCode(v || '')}
-                theme="vs-dark"
-                options={{
-                  fontSize: 13,
-                  minimap: { enabled: false },
-                  lineNumbers: 'on',
-                  wordWrap: 'on',
-                  scrollBeyondLastLine: false,
-                  fontFamily: 'JetBrains Mono, monospace',
-                  tabSize: 4,
-                }}
-              />
-            </div>
+             <div style={{
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%'
+}}>
+  <div
+    style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: '10px 15px',
+      borderBottom: '1px solid var(--border)',
+      background: '#111827'
+    }}
+  >
+    <select
+      value={language}
+      onChange={(e) => {
+        setLanguage(e.target.value);
+        setCode(templates[e.target.value]);
+      }}
+      className="input"
+      style={{
+        width: 150,
+        height: 35
+      }}
+    >
+      <option value="python">Python</option>
+      <option value="javascript">JavaScript</option>
+      <option value="java">Java</option>
+      <option value="cpp">C++</option>
+    </select>
+
+    <div style={{ display: 'flex', gap: 10 }}>
+      <button
+        className="btn"
+        onClick={() => navigator.clipboard.writeText(code)}
+      >
+        Copy
+      </button>
+
+      <button
+        className="btn btn-primary"
+        //onClick={() => alert('Code execution coming soon')}
+        onClick={runCode}
+      >
+        Run Code
+      </button>
+    </div>
+  </div>
+
+  <div style={{ flex: 1 }}>
+  <Editor
+    height="70%"
+    language={language}
+    value={code}
+    onChange={(value) => setCode(value || '')}
+    theme="vs-dark"
+    options={{
+      fontSize: 15,
+      minimap: {
+        enabled: false
+      }
+    }}
+  />
+
+  <div
+    style={{
+      height: 150,
+      background: '#111827',
+      borderTop: '1px solid #333',
+      padding: 10,
+      overflow: 'auto'
+    }}
+  >
+    <div style={{ marginBottom: 8, fontWeight: 'bold' }}>
+      Output
+    </div>
+
+    <pre style={{ whiteSpace: 'pre-wrap' }}>
+      {output}
+    </pre>
+  </div>
+</div>
+</div>
           )}
         </div>
 

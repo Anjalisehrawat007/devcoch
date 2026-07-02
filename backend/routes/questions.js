@@ -30,9 +30,20 @@ router.post('/generate', protect, async (req, res) => {
     const existing = await Question.find({}).select('_id');
     const existingIds = existing.map(q => q._id.toString());
 
-    const questionData = await generateQuestion(topic || 'Arrays', difficulty || 'Medium', existingIds);
+    /*const questionData = await generateQuestion(topic || 'Arrays', difficulty || 'Medium', existingIds);
     const question = await Question.create(questionData);
-    res.json(question);
+    res.json(question);*/
+    const query = {};
+
+if (topic) query.topic = topic;
+if (difficulty) query.difficulty = difficulty;
+
+const questions = await Question.find(query);
+
+const randomQuestion =
+  questions[Math.floor(Math.random() * questions.length)];
+
+res.json(randomQuestion);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

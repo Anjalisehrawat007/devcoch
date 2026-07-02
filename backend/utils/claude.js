@@ -1,4 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
+import dotenv from 'dotenv';
+dotenv.config();
+
+console.log("Claude API Key exists:", !!process.env.ANTHROPIC_API_KEY);
+//console.log("API Key exists:", !!process.env.ANTHROPIC_API_KEY);
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -96,8 +101,31 @@ Evaluate and return ONLY a valid JSON object with this exact structure:
   const clean = text.replace(/```json|```/g, '').trim();
   return JSON.parse(clean);
 };
+/*export const evaluateAnswer = async (
+  question,
+  conversation,
+  userAnswer
+) => {
+  return {
+    correctness: 8,
+    communication: 8,
+    complexity: 8,
+    overall: 8,
+    strengths: [
+      "Clear explanation",
+      "Good problem-solving approach"
+    ],
+    improvements: [
+      "Consider more edge cases",
+      "Discuss complexity in greater detail"
+    ],
+    optimalSolution: question.optimalSolution,
+    interviewerThought:
+      "Good performance overall. Candidate demonstrated reasonable understanding of the problem."
+  };
+};
 
-export const generateQuestion = async (topic, difficulty, existingIds) => {
+/*export const generateQuestion = async (topic, difficulty, existingIds) => {
   const prompt = `Generate a unique DSA interview question for a FAANG-level interview.
 Topic: ${topic}
 Difficulty: ${difficulty}
@@ -126,5 +154,72 @@ Return ONLY a valid JSON object:
 
   const text = response.content[0].text;
   const clean = text.replace(/```json|```/g, '').trim();
+  return JSON.parse(clean);
+};*/
+/*export const generateQuestion = async (
+  topic,
+  difficulty
+) => {
+  return {
+    title: "Untitled Question",
+    description: `Solve a ${difficulty} level problem related to ${topic}.`,
+    difficulty,
+    topic,
+    company: ["Google"],
+    type: "DSA",
+    optimalSolution: "Use the optimal approach.",
+    hints: ["Think carefully about the data structure."],
+    followUps: ["Can you optimize it further?"],
+    timeComplexity: "O(n)",
+    spaceComplexity: "O(n)"
+  };
+};*/
+export const generateQuestion = async (
+  topic,
+  difficulty,
+  existingIds = []
+) => {
+  const prompt = `Generate a unique FAANG-level DSA interview question.
+
+Topic: ${topic}
+Difficulty: ${difficulty}
+
+Avoid these IDs/questions:
+${existingIds.join(', ')}
+
+Return ONLY valid JSON in this format:
+
+{
+  "title": "Question title",
+  "description": "Full problem statement with examples",
+  "difficulty": "${difficulty}",
+  "topic": "${topic}",
+  "company": ["Google", "Meta"],
+  "type": "DSA",
+  "optimalSolution": "Brief description of optimal approach",
+  "hints": ["hint 1", "hint 2"],
+  "followUps": ["follow-up 1", "follow-up 2"],
+  "timeComplexity": "O(?)",
+  "spaceComplexity": "O(?)"
+}`;
+
+  const response = await client.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1200,
+    messages: [
+      {
+        role: 'user',
+        content: prompt
+      }
+    ]
+  });
+
+  const text = response.content[0].text;
+
+  const clean = text
+    .replace(/```json/g, '')
+    .replace(/```/g, '')
+    .trim();
+
   return JSON.parse(clean);
 };

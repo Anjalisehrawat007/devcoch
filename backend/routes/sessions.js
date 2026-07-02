@@ -49,9 +49,14 @@ router.post('/start', protect, async (req, res) => {
     });
 
     res.json({ session, question });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+  } //catch (err) {
+    //res.status(500).json({ message: err.message });
+  //}
+  catch (err) {
+  console.error("COMPLETE SESSION ERROR:");
+  console.error(err);
+  res.status(500).json({ message: err.message });
+}
 });
 
 // Stream AI response
